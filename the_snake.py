@@ -11,7 +11,6 @@ CELL_SIZE = 20
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 
-# Вычисляем количество ячеек по ширине и высоте
 GRID_WIDTH = SCREEN_WIDTH // CELL_SIZE
 GRID_HEIGHT = SCREEN_HEIGHT // CELL_SIZE
 
@@ -19,14 +18,13 @@ screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption('Изгиб Питона')
 clock = pygame.time.Clock()
 
-# Все возможные ячейки для генерации яблока
 ALL_CELLS = set(
     (x * CELL_SIZE, y * CELL_SIZE)
     for x in range(GRID_WIDTH)
     for y in range(GRID_HEIGHT)
 )
 
-# Словарь для смены направления (Клавиша, Текущее направление): Новое направление
+# Словарь для смены направления
 DIRECTIONS = {
     (pygame.K_UP, (1, 0)): (0, -1),
     (pygame.K_UP, (-1, 0)): (0, -1),
@@ -138,7 +136,6 @@ def handle_keys(snake):
             if event.key == pygame.K_ESCAPE:
                 pygame.quit()
                 exit()
-            # Применяем словарь для смены направления
             new_dir = DIRECTIONS.get((event.key, snake.direction))
             if new_dir:
                 snake.next_direction = new_dir
@@ -154,30 +151,25 @@ def main():
         handle_keys(snake)
         snake.update_direction()
 
-        # Затираем след хвоста (рисуем черный квадрат)
         if snake.last_tail:
             snake.draw_cell(snake.last_tail, BLACK)
 
         snake.move()
 
-        # Проверка съедания яблока
         if snake.get_head_position() == apple.position:
             snake.length += 1
             if snake.length > record:
                 record = snake.length
-                # Обновляем заголовок окна с рекордом
-                pygame.display.set_caption(f'Изгиб Питона | Рекорд: {record}')
-            # Передаем текущие позиции змейки, чтобы яблоко не появилось на ней
+                pygame.display.set_caption(
+                    f'Изгиб Питона | Рекорд: {record}'
+                )
             apple.randomize_position(snake.positions)
 
-        # Проверка столкновения с собой
         if snake.get_head_position() in snake.positions[1:]:
-            # Оставляем только голову (по условию)
             snake.length = 1
             snake.positions = [snake.get_head_position()]
             snake.last_tail = None
 
-        # Отрисовка объектов
         apple.draw()
         snake.draw()
 
@@ -187,4 +179,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-    
