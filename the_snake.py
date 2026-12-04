@@ -1,4 +1,5 @@
 import random
+
 import pygame
 
 pygame.init()
@@ -10,7 +11,7 @@ CELL_SIZE = 20
 BLACK = (0, 0, 0)
 
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pygame.display.set_caption("Изгиб Питона")
+pygame.display.set_caption('Изгиб Питона')
 clock = pygame.time.Clock()
 
 
@@ -151,5 +152,6 @@ def main():
         clock.tick(20)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
+
