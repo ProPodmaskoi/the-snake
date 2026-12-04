@@ -6,34 +6,38 @@ pygame.init()
 
 SCREEN_WIDTH = 640
 SCREEN_HEIGHT = 480
-CELL_SIZE = 20
+GRID_SIZE = 20
 
-BLACK = (0, 0, 0)
+BOARD_BACKGROUND_COLOR = (0, 0, 0)
 WHITE = (255, 255, 255)
 
-GRID_WIDTH = SCREEN_WIDTH // CELL_SIZE
-GRID_HEIGHT = SCREEN_HEIGHT // CELL_SIZE
+GRID_WIDTH = SCREEN_WIDTH // GRID_SIZE
+GRID_HEIGHT = SCREEN_HEIGHT // GRID_SIZE
+
+UP = (0, -1)
+DOWN = (0, 1)
+LEFT = (-1, 0)
+RIGHT = (1, 0)
 
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption('Изгиб Питона')
 clock = pygame.time.Clock()
 
 ALL_CELLS = set(
-    (x * CELL_SIZE, y * CELL_SIZE)
+    (x * GRID_SIZE, y * GRID_SIZE)
     for x in range(GRID_WIDTH)
     for y in range(GRID_HEIGHT)
 )
 
-# Словарь для смены направления
 DIRECTIONS = {
-    (pygame.K_UP, (1, 0)): (0, -1),
-    (pygame.K_UP, (-1, 0)): (0, -1),
-    (pygame.K_DOWN, (1, 0)): (0, 1),
-    (pygame.K_DOWN, (-1, 0)): (0, 1),
-    (pygame.K_LEFT, (0, 1)): (-1, 0),
-    (pygame.K_LEFT, (0, -1)): (-1, 0),
-    (pygame.K_RIGHT, (0, 1)): (1, 0),
-    (pygame.K_RIGHT, (0, -1)): (1, 0),
+    (pygame.K_UP, RIGHT): UP,
+    (pygame.K_UP, LEFT): UP,
+    (pygame.K_DOWN, RIGHT): DOWN,
+    (pygame.K_DOWN, LEFT): DOWN,
+    (pygame.K_LEFT, DOWN): LEFT,
+    (pygame.K_LEFT, UP): LEFT,
+    (pygame.K_RIGHT, DOWN): RIGHT,
+    (pygame.K_RIGHT, UP): RIGHT,
 }
 
 
@@ -47,7 +51,7 @@ class GameObject:
 
     def draw_cell(self, position, color):
         """Отрисовывает одну ячейку по заданной позиции и цвету."""
-        rect = pygame.Rect(position[0], position[1], CELL_SIZE, CELL_SIZE)
+        rect = pygame.Rect(position[0], position[1], GRID_SIZE, GRID_SIZE)
         pygame.draw.rect(screen, color, rect)
 
     def draw(self):
@@ -58,14 +62,18 @@ class GameObject:
 class Apple(GameObject):
     """Класс, описывающий яблоко."""
 
-    def __init__(self, occupied_cells):
+    def __init__(self, occupied_cells=None):
         """Инициализирует яблоко и задаёт его случайную позицию."""
         super().__init__()
         self.body_color = (255, 0, 0)
+        if occupied_cells is None:
+            occupied_cells = []
         self.randomize_position(occupied_cells)
 
-    def randomize_position(self, occupied_cells):
+    def randomize_position(self, occupied_cells=None):
         """Устанавливает случайную позицию яблока, исключая занятые."""
+        if occupied_cells is None:
+            occupied_cells = []
         free_cells = ALL_CELLS - set(occupied_cells)
         if free_cells:
             self.position = random.choice(tuple(free_cells))
@@ -83,7 +91,7 @@ class Snake(GameObject):
         super().__init__()
         self.length = 1
         self.positions = [self.position]
-        self.direction = (1, 0)
+        self.direction = RIGHT
         self.next_direction = None
         self.body_color = (0, 255, 0)
         self.last_tail = None
@@ -98,8 +106,8 @@ class Snake(GameObject):
         """Обновляет позицию змейки."""
         head_x, head_y = self.get_head_position()
         dx, dy = self.direction
-        new_x = (head_x + dx * CELL_SIZE) % SCREEN_WIDTH
-        new_y = (head_y + dy * CELL_SIZE) % SCREEN_HEIGHT
+        new_x = (head_x + dx * GRID_SIZE) % SCREEN_WIDTH
+        new_y = (head_y + dy * GRID_SIZE) % SCREEN_HEIGHT
         new_head = (new_x, new_y)
 
         self.positions.insert(0, new_head)
@@ -121,7 +129,7 @@ class Snake(GameObject):
         """Сбрасывает змейку в начальное состояние."""
         self.length = 1
         self.positions = [(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)]
-        self.direction = (1, 0)
+        self.direction = RIGHT
         self.next_direction = None
         self.last_tail = None
 
@@ -152,7 +160,7 @@ def main():
         snake.update_direction()
 
         if snake.last_tail:
-            snake.draw_cell(snake.last_tail, BLACK)
+            snake.draw_cell(snake.last_tail, BOARD_BACKGROUND_COLOR)
 
         snake.move()
 
